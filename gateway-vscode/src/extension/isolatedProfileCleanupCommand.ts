@@ -242,5 +242,8 @@ function getProfileRoots(pathsByFamily: IsolatedBrowserProfilePaths[], target: I
 }
 
 function getBrowserDisplayName(browserFamily: IsolatedBrowserProfilePaths['browserFamily']): string {
+    if (browserFamily === 'cloakbrowser') {
+        return 'CloakBrowser';
+    }
     return browserFamily === 'edge' ? 'Microsoft Edge' : 'Chrome for Testing / Chromium';
 }

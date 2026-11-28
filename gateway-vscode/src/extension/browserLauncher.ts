@@ -7,6 +7,7 @@ import * as vscode from 'vscode';
 import { t } from '../i18n';
 import { getConfiguredAiSites } from '../platforms';
 import { launchFirstAvailableBrowser, type BrowserLaunchCommand } from './browserProcessLauncher';
+import { getCloakbrowserCandidatePaths, getInvalidConfiguredCloakbrowserPath } from './cloakbrowserLocator';
 import { getErrorMessage } from './errorUtils';
 import { prepareIsolatedProfileDirForLaunch } from './isolatedProfileLaunch';
 import { expandHomePath, type BrowserFamily } from './isolatedBrowserProfiles';
@@ -28,7 +29,7 @@ interface LaunchBridgeOptions {
     browserExtensionManager: BrowserExtensionManager;
 }
 
-const ISOLATED_EDGE_PROFILE_HOME_URL = 'edge://newtab/';
+const ISOLATED_PROFILE_HOME_URL = 'about:blank';
 
 export async function launchBridge(options: LaunchBridgeOptions): Promise<void> {
     const finalBrowser = resolveBrowser(options.siteId, options.browserMode);
@@ -40,14 +41,14 @@ export async function launchBridge(options: LaunchBridgeOptions): Promise<void> 
     );
 }
 
-export async function launchIsolatedEdgeProfile(
+export async function launchIsolatedBrowserProfile(
     context: vscode.ExtensionContext,
     browserExtensionManager: BrowserExtensionManager
 ): Promise<void> {
     try {
         await openIsolatedBrowser(
-            () => ISOLATED_EDGE_PROFILE_HOME_URL,
-            'edge',
+            () => ISOLATED_PROFILE_HOME_URL,
+            'cloakbrowser',
             context,
             browserExtensionManager
         );
@@ -71,7 +72,7 @@ function resolveBrowser(siteId: string, browserMode: string): string {
     }
 
     // 如果没有特定配置，使用全局默认设置
-    return config.get<string>('browser') ?? 'isolated-edge';
+    return config.get<string>('browser') ?? 'isolated-cloakbrowser';
 }
 
 async function openBrowser(
@@ -98,10 +99,12 @@ async function openBrowserAsync(
         return;
     }
 
-    if (browserType === 'isolated-chrome' || browserType === 'isolated-edge') {
+    if (browserType === 'isolated-chrome' ||
+        browserType === 'isolated-edge' ||
+        browserType === 'isolated-cloakbrowser') {
         await openIsolatedBrowser(
             getUrl,
-            browserType === 'isolated-edge' ? 'edge' : 'chrome',
+            getIsolatedBrowserFamily(browserType),
             context,
             browserExtensionManager
         );
@@ -139,6 +142,16 @@ async function openIsolatedBrowser(
         return;
     }
 
+    if (browserFamily === 'cloakbrowser') {
+        const invalidCloakbrowserPath = getInvalidConfiguredCloakbrowserPath();
+        if (invalidCloakbrowserPath) {
+            void vscode.window.showErrorMessage(t('isolated_cloakbrowser_configured_path_missing', {
+                path: invalidCloakbrowserPath
+            }));
+            return;
+        }
+    }
+
     if (browserFamily === 'chrome') {
         const invalidConfiguredPath = getInvalidConfiguredChromeForTestingPath();
         if (invalidConfiguredPath) {
@@ -150,6 +163,10 @@ async function openIsolatedBrowser(
     }
 
     const launchCommands = getBrowserLaunchCommands(browserFamily, os.platform());
+    if (launchCommands.length === 0 && browserFamily === 'cloakbrowser') {
+        void vscode.window.showErrorMessage(t('cloakbrowser_not_found'));
+        return;
+    }
     if (launchCommands.length === 0 && browserFamily === 'chrome') {
         void vscode.window.showErrorMessage(t('isolated_chrome_requires_cft'));
         return;
@@ -213,6 +230,10 @@ function normalizeBrowserPath(filePath: string): string {
 }
 
 function getBrowserLaunchCommands(browserFamily: BrowserFamily, platform: NodeJS.Platform): BrowserLaunchCommand[] {
+    if (browserFamily === 'cloakbrowser') {
+        return getCloakbrowserLaunchCommands(platform);
+    }
+
     if (platform === 'win32') {
         return getWindowsBrowserLaunchCommands(browserFamily);
     }
@@ -340,7 +361,21 @@ function toLaunchCommands(candidates: Array<string | undefined | null>, fallback
 }
 
 function getBrowserDisplayName(browserFamily: BrowserFamily): string {
+    if (browserFamily === 'cloakbrowser') {
+        return 'CloakBrowser';
+    }
     return browserFamily === 'edge' ? 'Microsoft Edge' : 'Chrome for Testing / Chromium';
+}
+
+function getIsolatedBrowserFamily(browserType: string): BrowserFamily {
+    if (browserType === 'isolated-cloakbrowser') {
+        return 'cloakbrowser';
+    }
+    return browserType === 'isolated-edge' ? 'edge' : 'chrome';
+}
+
+function getCloakbrowserLaunchCommands(platform: NodeJS.Platform): BrowserLaunchCommand[] {
+    return toLaunchCommands(getCloakbrowserCandidatePaths(platform));
 }
 
 function getUserProfileBrowserDisplayName(browserFamily: BrowserFamily): string {

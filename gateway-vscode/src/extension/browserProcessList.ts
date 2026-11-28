@@ -47,7 +47,23 @@ export function getBrowserFamilyForExecutableName(
     return null;
 }
 
+// CloakBrowser is a Chromium build whose process is named like Chrome, so a process
+// detected as 'chrome' may belong to the 'cloakbrowser' family.
+export function browserFamilyMatches(
+    actualFamily: BrowserFamily | null,
+    expectedFamily: BrowserFamily
+): boolean {
+    if (!actualFamily) {
+        return false;
+    }
+    return actualFamily === expectedFamily ||
+        (expectedFamily === 'cloakbrowser' && actualFamily === 'chrome');
+}
+
 export function getBrowserProcessNames(browserFamily: BrowserFamily, platform: NodeJS.Platform): string[] {
+    if (browserFamily === 'cloakbrowser') {
+        return getBrowserProcessNames('chrome', platform);
+    }
     if (platform === 'win32') {
         return browserFamily === 'edge'
             ? ['msedge.exe']

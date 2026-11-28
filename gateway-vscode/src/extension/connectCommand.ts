@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 
 import { t } from '../i18n';
 import { getConfiguredAiSites } from '../platforms';
-import { launchBridge, launchIsolatedEdgeProfile } from './browserLauncher';
+import { launchBridge, launchIsolatedBrowserProfile } from './browserLauncher';
 import {
     CLEAN_LEGACY_ISOLATED_BROWSER_PROFILES_COMMAND,
     hasCurrentIsolatedBrowserProfileData,
@@ -98,7 +98,7 @@ async function showOfflineMenu(
     const cleanupItems = await buildIsolatedProfileCleanupItems(extensionContext);
     const items: CustomActionItem[] = [
         { label: t('offline_start_label'), description: t('offline_start_desc'), action: 'start' },
-        createOpenIsolatedEdgeProfileItem(),
+        createOpenIsolatedBrowserProfileItem(),
         ...cleanupItems,
         { label: t('view_logs_label'), description: t('view_logs_desc'), action: 'showLogs' },
         { label: t('configure_label'), description: t('configure_desc'), action: 'settings' }
@@ -125,8 +125,8 @@ async function showOfflineMenu(
                 browserExtensionManager
             });
         }
-    } else if (selection.action === 'openIsolatedEdgeProfile') {
-        await launchIsolatedEdgeProfile(extensionContext, browserExtensionManager);
+    } else if (selection.action === 'openIsolatedBrowserProfile') {
+        await launchIsolatedBrowserProfile(extensionContext, browserExtensionManager);
     } else if (selection.action === 'resetIsolatedProfiles') {
         await vscode.commands.executeCommand(RESET_ISOLATED_BROWSER_PROFILES_COMMAND);
     } else if (selection.action === 'cleanLegacyIsolatedProfiles') {
@@ -216,7 +216,7 @@ async function buildOnlineMenuItems(
 
     return [
         ...quickLaunchItems,
-        createOpenIsolatedEdgeProfileItem(),
+        createOpenIsolatedBrowserProfileItem(),
         { label: t('custom_launch_label'), description: t('custom_launch_desc'), action: 'custom' },
         ...cleanupItems,
         { label: t('view_logs_label'), description: t('view_gateway_logs_desc'), action: 'showLogs' },
@@ -261,9 +261,9 @@ async function handleOnlineSelection(
         return;
     }
 
-    // 3.5 直接打开默认 Edge 独立 profile，便于登录或管理浏览器插件。
-    if (selection.action === 'openIsolatedEdgeProfile') {
-        await launchIsolatedEdgeProfile(context.extensionContext, context.browserExtensionManager);
+    // 3.5 直接打开默认 CloakBrowser 独立 profile，便于登录或管理浏览器插件。
+    if (selection.action === 'openIsolatedBrowserProfile') {
+        await launchIsolatedBrowserProfile(context.extensionContext, context.browserExtensionManager);
         return;
     }
 
@@ -311,13 +311,15 @@ async function launchCustomBridge(
     }
 
     const browserOptions: CustomActionItem[] = [
-        { label: t('browser_group_edge'), kind: vscode.QuickPickItemKind.Separator },
+        { label: t('browser_group_cloakbrowser'), kind: vscode.QuickPickItemKind.Separator },
         {
-            label: t('browser_isolated_edge'),
+            label: t('browser_isolated_cloakbrowser'),
             description: t('browser_recommended'),
             detail: t('browser_isolated_desc'),
-            value: 'isolated-edge'
+            value: 'isolated-cloakbrowser'
         },
+        { label: t('browser_group_edge'), kind: vscode.QuickPickItemKind.Separator },
+        { label: t('browser_isolated_edge'), description: t('browser_isolated_desc'), value: 'isolated-edge' },
         { label: t('browser_user_profile_edge'), description: t('browser_user_profile_desc'), value: 'user-profile-edge' },
         { label: t('browser_edge'), value: 'edge' },
         { label: t('browser_group_chrome'), kind: vscode.QuickPickItemKind.Separator },
@@ -347,11 +349,11 @@ async function launchCustomBridge(
     });
 }
 
-function createOpenIsolatedEdgeProfileItem(): CustomActionItem {
+function createOpenIsolatedBrowserProfileItem(): CustomActionItem {
     return {
-        label: t('open_isolated_edge_profile_label'),
-        description: t('open_isolated_edge_profile_desc'),
-        action: 'openIsolatedEdgeProfile'
+        label: t('open_isolated_browser_profile_label'),
+        description: t('open_isolated_browser_profile_desc'),
+        action: 'openIsolatedBrowserProfile'
     };
 }
 

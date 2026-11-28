@@ -97,12 +97,12 @@ https://github.com/user-attachments/assets/448873b4-922a-4cac-b421-70a189394576
 ### 3. 打开目标网页 AI
 
 1. 在启动菜单里选择目标站点，例如 `Open ChatGPT` 或其他支持的入口。
-2. webcode 默认会用 [`Edge 独立保活模式`](doc/BROWSER_MODE_GUIDE.md) 打开 Microsoft Edge。
-3. 独立 Edge profile 会自动加载内置的 webcode bridge。
+2. webcode 默认会用 [`CloakBrowser 独立保活模式`](doc/BROWSER_MODE_GUIDE.md) 打开 CloakBrowser（需要已安装在 `~/.cloakbrowser`，Edge 独立保活模式仍可作为备选）。
+3. 独立 CloakBrowser profile 会自动加载内置的 webcode bridge。
 4. 桥接页会自动与本地 Gateway 完成握手。
 5. 握手成功后，浏览器会自动跳转到对应的 AI 站点。
 
-首次使用时，需要在这个独立 Edge profile 中登录一次目标 AI 站点。当 bridge 显示 `ON` 时，表示连接已经可以使用。
+首次使用时，需要在这个独立 CloakBrowser profile 中登录一次目标 AI 站点。当 bridge 显示 `ON` 时，表示连接已经可以使用。
 
 ### 4. 在对话中使用
 

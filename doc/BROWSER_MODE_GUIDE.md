@@ -4,6 +4,7 @@ webcode 的浏览器模式决定了用哪个浏览器、哪个 profile、是否�
 
 常用模式分为三类：
 
+- `CloakBrowser 独立保活模式`（默认）
 - `Edge 独立保活模式`
 - 普通 `Chrome` / `Edge`
 - `Chrome` / `Edge` 用户配置保活模式
@@ -22,7 +23,8 @@ webcode 的浏览器模式决定了用哪个浏览器、哪个 profile、是否�
 
 | 模式 | 使用的 profile | 是否保活 | bridge 安装方式 | 适合场景 |
 | --- | --- | --- | --- | --- |
-| `Edge 独立保活模式` | webcode 专用 Edge profile | 是 | 自动加载内置 bridge | 默认推荐，想少配置、稳定使用 |
+| `CloakBrowser 独立保活模式` | webcode 专用 CloakBrowser profile | 是 | 自动加载内置 bridge | 默认推荐，想少配置、稳定使用 |
+| `Edge 独立保活模式` | webcode 专用 Edge profile | 是 | 自动加载内置 bridge | 备选，没有安装 CloakBrowser 时使用 |
 | 普通 `Chrome` / `Edge` | 你的常用浏览器 profile | 否 | 需要手动安装浏览器插件 | 想直接使用已有登录态，不需要保活 |
 | `Chrome` / `Edge` 用户配置保活模式 | 你的常用浏览器 profile | 是 | 需要手动安装浏览器插件 | 想使用已有登录态，同时希望降低后台冻结影响 |
 
@@ -43,6 +45,7 @@ Gateway 启动后，点击 VS Code 右下角状态栏里的 `webcode: <端口>`�
 
 常见配置值包括：
 
+- `isolated-cloakbrowser`（默认）
 - `isolated-edge`
 - `edge`
 - `chrome`
@@ -51,9 +54,22 @@ Gateway 启动后，点击 VS Code 右下角状态栏里的 `webcode: <端口>`�
 - `default`
 - `isolated-chrome`
 
+## CloakBrowser 独立保活模式
+
+这是 webcode 的默认模式。它会打开一个 webcode 专用的 CloakBrowser profile，自动加载内置 webcode bridge，并附带保活参数。配置值为 `isolated-cloakbrowser`。
+
+注意点：
+
+- 需要先安装 CloakBrowser。webcode 会自动查找 `~/.cloakbrowser/chromium-*/` 中版本最新的构建（Windows 为 `chrome.exe`）。
+- 如果安装在其他位置，可以设置 `webcodeGateway.isolatedCloakbrowser.executablePath`，或环境变量 `WEBCODE_CLOAKBROWSER_PATH` / `CLOAKBROWSER_PATH`。
+- 为避免误启动普通 Chrome，webcode 不会从 PATH 里回退查找 `chrome`。
+- CloakBrowser 只提供独立 profile 模式，不提供用户配置保活模式。
+- profile 位于独立 profile 根目录下的 `cloakbrowser` 子目录，首次使用需要在其中登录目标 AI 站点。
+- 存储位置、清理和重置方式与下面的 Edge 独立保活模式相同。
+
 ## Edge 独立保活模式
 
-这是 webcode 的默认模式。它会打开一个 webcode 专用的 Microsoft Edge profile，自动加载内置 webcode bridge，并附带保活参数。
+这是备选模式。它会打开一个 webcode 专用的 Microsoft Edge profile，自动加载内置 webcode bridge，并附带保活参数。
 
 注意点：
 
@@ -63,7 +79,7 @@ Gateway 启动后，点击 VS Code 右下角状态栏里的 `webcode: <端口>`�
   - Windows：`%LOCALAPPDATA%\webcode\isolated-browser-profiles\edge`
   - macOS：`~/Library/Application Support/webcode/isolated-browser-profiles/edge`
   - Linux：`${XDG_DATA_HOME:-~/.local/share}/webcode/isolated-browser-profiles/edge`
-- 如需自定义储存位置，可以设置 `webcodeGateway.isolatedBrowser.profileRoot`；webcode 会在该目录下创建 `edge` 和 `chrome` 子目录。
+- 如需自定义储存位置，可以设置 `webcodeGateway.isolatedBrowser.profileRoot`；webcode 会在该目录下创建 `cloakbrowser`、`edge` 和 `chrome` 子目录。
 - `webcodeGateway.isolatedBrowser.profileRoot` 只是选择新的 profile 根目录，不会迁移已有 profile。建议在第一次使用独立模式、也就是启动独立 Edge/Chrome 之前配置；这样只会创建一套 profile。
 - 如果已经启动过独立模式后再修改 `webcodeGateway.isolatedBrowser.profileRoot`，webcode 会在新位置再创建一套独立 profile，原位置的 profile 会保留。切换回原配置时，只要原 profile 还在，对应登录态也还在。
 - 如果因此产生了多套 profile，可以在 webcode 菜单中使用 `重置当前独立 profile` 删除当前配置正在使用的新目录；旧版 VS Code 插件储存目录则使用 `清理旧版独立 profile` 删除。
@@ -108,4 +124,4 @@ Gateway 启动后，点击 VS Code 右下角状态栏里的 `webcode: <端口>`�
 - 普通 Google Chrome 不适合作为独立自动加载插件模式使用，因为新版 Chrome 不再支持这种自动加载未打包扩展的方式。
 - Chrome 独立 profile 与 Edge 独立 profile 使用同一个根目录下的 `chrome` 子目录。
 - VS Code 扩展升级后，如果独立 Chrome/Chromium 进程仍在运行，它可能继续使用旧的内置 bridge。关闭所有独立浏览器窗口后重新从 VS Code 打开即可。
-- 如果不确定该选哪个，优先使用 `Edge 独立保活模式`。
+- 如果不确定该选哪个，优先使用 `CloakBrowser 独立保活模式`。

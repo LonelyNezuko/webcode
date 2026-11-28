@@ -302,6 +302,9 @@ function resolveBundledBrowserExtensionSource(context: vscode.ExtensionContext):
     ) ?? null;
 }
 
-function getBrowserDisplayName(browserFamily: 'edge' | 'chrome'): string {
+function getBrowserDisplayName(browserFamily: BrowserFamily): string {
+    if (browserFamily === 'cloakbrowser') {
+        return 'CloakBrowser';
+    }
     return browserFamily === 'edge' ? 'Microsoft Edge' : 'Chrome / Chromium';
 }

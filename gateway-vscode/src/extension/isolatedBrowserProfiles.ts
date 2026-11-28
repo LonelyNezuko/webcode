@@ -4,9 +4,9 @@ import * as path from 'path';
 
 import { getErrorMessage } from './errorUtils';
 
-export type BrowserFamily = 'chrome' | 'edge';
+export type BrowserFamily = 'chrome' | 'edge' | 'cloakbrowser';
 
-export const BROWSER_FAMILIES: readonly BrowserFamily[] = ['edge', 'chrome'];
+export const BROWSER_FAMILIES: readonly BrowserFamily[] = ['cloakbrowser', 'edge', 'chrome'];
 
 export interface IsolatedBrowserProfilePaths {
     browserFamily: BrowserFamily;

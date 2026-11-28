@@ -4,6 +4,7 @@ The browser mode controls which browser webcode opens, which profile it uses, wh
 
 The common modes fall into three categories:
 
+- `CloakBrowser Isolated Keepalive` (default)
 - `Edge Isolated Keepalive`
 - Regular `Chrome` / `Edge`
 - `Chrome` / `Edge` User Profile Keepalive
@@ -22,7 +23,8 @@ Keepalive is not an unlimited background-running guarantee. Operating-system pow
 
 | Mode | Profile | Keepalive | Bridge setup | Best for |
 | --- | --- | --- | --- | --- |
-| `Edge Isolated Keepalive` | Dedicated webcode Edge profile | Yes | Auto-loads bundled bridge | Default path with minimal setup |
+| `CloakBrowser Isolated Keepalive` | Dedicated webcode CloakBrowser profile | Yes | Auto-loads bundled bridge | Default path with minimal setup |
+| `Edge Isolated Keepalive` | Dedicated webcode Edge profile | Yes | Auto-loads bundled bridge | Fallback when CloakBrowser is not installed |
 | Regular `Chrome` / `Edge` | Your normal browser profile | No | Manual browser-extension install required | Reusing an existing signed-in browser session |
 | `Chrome` / `Edge` User Profile Keepalive | Your normal browser profile | Yes | Manual browser-extension install required | Reusing an existing signed-in browser session with reduced background freezing |
 
@@ -43,6 +45,7 @@ You can also change the default mode in VS Code settings:
 
 Common configuration values include:
 
+- `isolated-cloakbrowser` (default)
 - `isolated-edge`
 - `edge`
 - `chrome`
@@ -51,9 +54,22 @@ Common configuration values include:
 - `default`
 - `isolated-chrome`
 
+## CloakBrowser Isolated Keepalive
+
+This is webcode's default mode. It opens a dedicated CloakBrowser profile for webcode, auto-loads the bundled webcode bridge, and adds keepalive flags. The setting value is `isolated-cloakbrowser`.
+
+Notes:
+
+- CloakBrowser must be installed first. webcode auto-detects the newest build in `~/.cloakbrowser/chromium-*/` (`chrome.exe` on Windows).
+- If it is installed elsewhere, set `webcodeGateway.isolatedCloakbrowser.executablePath`, or the `WEBCODE_CLOAKBROWSER_PATH` / `CLOAKBROWSER_PATH` environment variable.
+- To avoid accidentally launching regular Chrome, webcode does not fall back to `chrome` on PATH.
+- CloakBrowser is only offered as an isolated-profile mode, not as a user-profile keepalive mode.
+- The profile lives in the `cloakbrowser` subdirectory of the isolated profile root; sign in to the target AI site there on first use.
+- Storage location, cleanup, and reset behave the same as for Edge Isolated Keepalive below.
+
 ## Edge Isolated Keepalive
 
-This is webcode's default mode. It opens a dedicated Microsoft Edge profile for webcode, auto-loads the bundled webcode bridge, and adds keepalive flags.
+This is the fallback mode. It opens a dedicated Microsoft Edge profile for webcode, auto-loads the bundled webcode bridge, and adds keepalive flags.
 
 Notes:
 
@@ -63,7 +79,7 @@ Notes:
   - Windows: `%LOCALAPPDATA%\webcode\isolated-browser-profiles\edge`
   - macOS: `~/Library/Application Support/webcode/isolated-browser-profiles/edge`
   - Linux: `${XDG_DATA_HOME:-~/.local/share}/webcode/isolated-browser-profiles/edge`
-- To customize the storage location, set `webcodeGateway.isolatedBrowser.profileRoot`. webcode creates `edge` and `chrome` subdirectories under that root.
+- To customize the storage location, set `webcodeGateway.isolatedBrowser.profileRoot`. webcode creates `cloakbrowser`, `edge` and `chrome` subdirectories under that root.
 - `webcodeGateway.isolatedBrowser.profileRoot` only selects the profile root for new launches; it does not migrate existing profiles. For a clean setup, configure it before the first isolated Edge/Chrome launch so webcode creates only one profile set.
 - If you change `webcodeGateway.isolatedBrowser.profileRoot` after using isolated mode, webcode creates another isolated profile at the new location and keeps the old one. If you switch back, the old sign-in state is available as long as that profile still exists.
 - If you end up with multiple profile sets, use `Reset Current Isolated Profiles` from the webcode menu to delete the directory used by the current configuration. Use `Clean Legacy Isolated Profiles` for the old VS Code extension storage directory.
@@ -108,4 +124,4 @@ Notes:
 - Regular Google Chrome is not suitable for this isolated auto-loaded-extension mode because newer Chrome versions no longer support this unpacked-extension loading path.
 - The Chrome isolated profile uses the `chrome` subdirectory under the same isolated profile root.
 - After a VS Code extension upgrade, an already-running isolated Chrome/Chromium process may keep using the old bundled bridge. Close all isolated browser windows and launch from VS Code again.
-- If you are not sure which mode to use, prefer `Edge Isolated Keepalive`.
+- If you are not sure which mode to use, prefer `CloakBrowser Isolated Keepalive`.

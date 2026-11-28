@@ -4,6 +4,7 @@ import * as os from 'os';
 import * as path from 'path';
 
 import {
+    browserFamilyMatches,
     getBrowserFamily,
     getBrowserFamilyForExecutableName,
     isBrowserProcessRunningFallback,
@@ -42,7 +43,7 @@ export async function isBrowserProcessRunning(browserFamily: BrowserFamily): Pro
     const platform = os.platform();
     try {
         const processes = await listAllProcesses(platform);
-        return processes.some(processInfo => getBrowserFamily(processInfo, platform) === browserFamily);
+        return processes.some(processInfo => browserFamilyMatches(getBrowserFamily(processInfo, platform), browserFamily));
     } catch {
         return isBrowserProcessRunningFallback(browserFamily, platform);
     }
@@ -224,7 +225,7 @@ function processMatchesProfile(
     platform: NodeJS.Platform
 ): boolean {
     return processHasExactArgument(processInfo, markerArgument, platform) ||
-        getBrowserFamily(processInfo, platform) === browserFamily &&
+        browserFamilyMatches(getBrowserFamily(processInfo, platform), browserFamily) &&
         processUsesProfile(processInfo, profileDir, platform);
 }
 

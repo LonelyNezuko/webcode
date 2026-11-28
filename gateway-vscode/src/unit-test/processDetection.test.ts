@@ -2,8 +2,10 @@ import * as assert from 'assert';
 import * as path from 'path';
 
 import {
+    browserFamilyMatches,
     executeFileText,
-    getBrowserFamilyForExecutableName
+    getBrowserFamilyForExecutableName,
+    getBrowserProcessNames
 } from '../extension/browserProcessList';
 import {
     browserArgumentsUseProfile,
@@ -151,6 +153,23 @@ suite('Browser process detection', () => {
         assert.strictEqual(getBrowserFamilyForExecutableName('chrome-for-testing.exe', 'win32'), 'chrome');
         assert.strictEqual(getBrowserFamilyForExecutableName('chromium.exe', 'win32'), 'chrome');
         assert.strictEqual(getBrowserFamilyForExecutableName('msedge.exe', 'win32'), 'edge');
+    });
+
+    test('treats Chrome-named processes as CloakBrowser without matching Edge', () => {
+        assert.strictEqual(browserFamilyMatches('chrome', 'cloakbrowser'), true);
+        assert.strictEqual(browserFamilyMatches('cloakbrowser', 'cloakbrowser'), true);
+        assert.strictEqual(browserFamilyMatches('edge', 'cloakbrowser'), false);
+        assert.strictEqual(browserFamilyMatches(null, 'cloakbrowser'), false);
+        assert.strictEqual(browserFamilyMatches('chrome', 'edge'), false);
+    });
+
+    test('uses Chromium process names for CloakBrowser on every platform', () => {
+        for (const platform of ['win32', 'darwin', 'linux'] as const) {
+            assert.deepStrictEqual(
+                getBrowserProcessNames('cloakbrowser', platform),
+                getBrowserProcessNames('chrome', platform)
+            );
+        }
     });
 
     test('captures process command output larger than the execFile default buffer', async () => {

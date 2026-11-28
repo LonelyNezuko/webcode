@@ -94,12 +94,12 @@ When the status bar shows a port number, the local gateway is running.
 ### 3. Open a Supported AI Product
 
 1. Choose the target site in the launch menu, such as `Open ChatGPT` or another supported entry.
-2. webcode opens Microsoft Edge in [`Edge Isolated Keepalive`](doc/BROWSER_MODE_GUIDE_en.md) mode by default.
-3. The isolated Edge profile auto-loads the bundled webcode bridge extension.
+2. webcode opens CloakBrowser in [`CloakBrowser Isolated Keepalive`](doc/BROWSER_MODE_GUIDE_en.md) mode by default (CloakBrowser must be installed under `~/.cloakbrowser`; Edge Isolated Keepalive remains available as a fallback).
+3. The isolated CloakBrowser profile auto-loads the bundled webcode bridge extension.
 4. The bridge page completes the handshake with the local gateway automatically.
 5. After the handshake succeeds, the browser redirects to the target AI site.
 
-On first use, sign in to the target AI site once in the isolated Edge profile. When the bridge extension shows `ON`, the connection is ready to use.
+On first use, sign in to the target AI site once in the isolated CloakBrowser profile. When the bridge extension shows `ON`, the connection is ready to use.
 
 ### 4. Use It in Chat
 

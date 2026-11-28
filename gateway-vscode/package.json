@@ -84,10 +84,11 @@
                   "user-profile-chrome",
                   "user-profile-edge",
                   "isolated-chrome",
-                  "isolated-edge"
+                  "isolated-edge",
+                  "isolated-cloakbrowser"
                 ],
                 "default": "default",
-                "description": "Specific browser for this site (overrides global setting). Use user-profile-chrome or user-profile-edge to launch the normal profile and try to apply anti-freeze flags. Use isolated-chrome or isolated-edge to launch a dedicated profile with the bridge extension and anti-freeze flags."
+                "description": "Specific browser for this site (overrides global setting). Use user-profile-chrome or user-profile-edge to launch the normal profile and try to apply anti-freeze flags. Use isolated-cloakbrowser, isolated-chrome or isolated-edge to launch a dedicated profile with the bridge extension and anti-freeze flags."
               },
               "autoSendDelaySeconds": {
                 "type": "integer",
@@ -189,7 +190,7 @@
         },
         "webcodeGateway.browser": {
           "type": "string",
-          "default": "isolated-edge",
+          "default": "isolated-cloakbrowser",
           "enum": [
             "default",
             "chrome",
@@ -197,9 +198,15 @@
             "user-profile-chrome",
             "user-profile-edge",
             "isolated-chrome",
-            "isolated-edge"
+            "isolated-edge",
+            "isolated-cloakbrowser"
           ],
-          "description": "Global default browser. Used if no site-specific browser is configured. Edge isolated mode is recommended because it launches a dedicated profile with the bundled bridge extension and anti-freeze flags, so no separate browser extension install is needed. Use regular or user-profile browser modes only after installing the browser extension manually."
+          "description": "Global default browser. Used if no site-specific browser is configured. CloakBrowser isolated mode (isolated-cloakbrowser) is recommended because it launches a dedicated profile with the bundled bridge extension and anti-freeze flags, so no separate browser extension install is needed. Use regular or user-profile browser modes only after installing the browser extension manually."
+        },
+        "webcodeGateway.isolatedCloakbrowser.executablePath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to the CloakBrowser executable for isolated-cloakbrowser mode. Leave empty to auto-detect the newest build in ~/.cloakbrowser/chromium-*/. The WEBCODE_CLOAKBROWSER_PATH and CLOAKBROWSER_PATH environment variables are also checked."
         },
         "webcodeGateway.isolatedChrome.executablePath": {
           "type": "string",
@@ -209,7 +216,7 @@
         "webcodeGateway.isolatedBrowser.profileRoot": {
           "type": "string",
           "default": "",
-          "description": "Optional absolute directory, or a path starting with ~, where isolated browser profiles are stored. Leave empty to use the OS app data directory. webcode creates edge and chrome subdirectories."
+          "description": "Optional absolute directory, or a path starting with ~, where isolated browser profiles are stored. Leave empty to use the OS app data directory. webcode creates cloakbrowser, edge and chrome subdirectories."
         },
         "webcodeGateway.commandShell.path": {
           "type": "string",
