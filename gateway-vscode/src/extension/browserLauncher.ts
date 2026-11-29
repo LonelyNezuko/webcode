@@ -206,7 +206,13 @@ function buildIsolatedBrowserArgs(
         `--load-extension=${normalizedExtensionPath}`,
         getBrowserProfileMarkerArgument(profileDir),
         getBrowserBridgeMarkerArgument(extensionPath),
-        ...(browserFamily === 'cloakbrowser' ? [`--fingerprint=${Date.now()}`] : []),
+        ...(browserFamily === 'cloakbrowser' ? [
+            `--fingerprint=${(Date.now() % 90000) + 10000}`,
+            '--fingerprint-timezone=Europe/Berlin',
+            '--fingerprint-locale=de-DE',
+            '--lang=de-DE',
+            '--accept-lang=de-DE,de,en-US,en'
+        ] : []),
         '--no-first-run',
         '--no-default-browser-check',
         '--disable-sync',
