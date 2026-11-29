@@ -176,7 +176,7 @@ async function openIsolatedBrowser(
         browserFamily,
         profileDir,
         launch: async extensionPath => {
-            const browserArgs = buildIsolatedBrowserArgs(getUrl(), profileDir, extensionPath);
+            const browserArgs = buildIsolatedBrowserArgs(getUrl(), profileDir, extensionPath, browserFamily);
             return launchFirstAvailableBrowser(launchCommands, browserArgs, getBrowserDisplayName(browserFamily));
         }
     });
@@ -193,7 +193,12 @@ async function openUserProfileKeepaliveBrowser(url: string, browserFamily: Brows
     await launchFirstAvailableBrowser(launchCommands, buildKeepaliveBrowserArgs(url), browserName);
 }
 
-function buildIsolatedBrowserArgs(url: string, profileDir: string, extensionPath: string): string[] {
+function buildIsolatedBrowserArgs(
+    url: string,
+    profileDir: string,
+    extensionPath: string,
+    browserFamily: BrowserFamily
+): string[] {
     const normalizedExtensionPath = normalizeBrowserPath(extensionPath);
     const normalizedProfileDir = normalizeBrowserPath(profileDir);
     return [
@@ -201,6 +206,7 @@ function buildIsolatedBrowserArgs(url: string, profileDir: string, extensionPath
         `--load-extension=${normalizedExtensionPath}`,
         getBrowserProfileMarkerArgument(profileDir),
         getBrowserBridgeMarkerArgument(extensionPath),
+        ...(browserFamily === 'cloakbrowser' ? [`--fingerprint=${Date.now()}`] : []),
         '--no-first-run',
         '--no-default-browser-check',
         '--disable-sync',
