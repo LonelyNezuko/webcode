@@ -208,10 +208,10 @@ function buildIsolatedBrowserArgs(
         getBrowserBridgeMarkerArgument(extensionPath),
         ...(browserFamily === 'cloakbrowser' ? [
             `--fingerprint=${(Date.now() % 90000) + 10000}`,
-            '--fingerprint-timezone=Europe/Berlin',
-            '--fingerprint-locale=de-DE',
-            '--lang=de-DE',
-            '--accept-lang=de-DE,de,en-US,en'
+            '--fingerprint-timezone=Europe/Helsinki',
+            '--fingerprint-locale=fi-FI',
+            '--lang=fi-FI',
+            '--accept-lang=fi-FI,fi,en-US,en'
         ] : []),
         '--no-first-run',
         '--no-default-browser-check',
